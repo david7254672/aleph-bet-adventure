@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aleph-Bet Adventure 🐱</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FF6B9D;
+    --purple: #C084FC;
+    --yellow: #FCD34D;
+    --mint: #6EE7B7;
+    --blue: #60A5FA;
+    --orange: #FB923C;
+    --bg: #FFF0F8;
+    --card: #fff;
+    --text: #2D1B4E;
+    --shadow: 0 6px 24px rgba(192,132,252,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 10% 20%, #FFE4F0 0%, transparent 40%),
+                      radial-gradient(circle at 90% 80%, #EDE9FE 0%, transparent 40%);
+    min-height: 100vh;
+    color: var(--text);
+  }
+
+  /* FLOATING DECORATIONS */
+  .deco { position: fixed; font-size: 1.8rem; opacity: 0.18; pointer-events: none; animation: floaty 6s ease-in-out infinite; z-index: 0; }
+  .deco:nth-child(2) { top: 8%; left: 5%; animation-delay: 0s; }
+  .deco:nth-child(3) { top: 15%; right: 8%; animation-delay: 1s; }
+  .deco:nth-child(4) { bottom: 20%; left: 3%; animation-delay: 2s; }
+  .deco:nth-child(5) { bottom: 10%; right: 5%; animation-delay: 3s; }
+  .deco:nth-child(6) { top: 50%; left: 2%; animation-delay: 1.5s; }
+  @keyframes floaty { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-14px) rotate(8deg)} }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 22px 16px 10px;
+    position: relative; z-index: 1;
+  }
+  .title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(255,107,157,0.3));
+  }
+  .subtitle { font-size: 1rem; color: var(--purple); font-weight: 700; margin-top: 2px; }
+
+  /* CAT MASCOT */
+  .cat-wrap { display: flex; flex-direction: column; align-items: center; margin: 8px 0; }
+  .cat-face {
+    font-size: 3.5rem;
+    filter: drop-shadow(0 4px 8px rgba(192,132,252,0.3));
+    transition: transform 0.3s;
+    cursor: default;
+    line-height: 1;
+  }
+  .cat-face.happy { animation: catBounce 0.5s ease; }
+  .cat-speech {
+    background: white;
+    border: 3px solid var(--purple);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--purple);
+    margin-top: 6px;
+    position: relative;
+    min-width: 160px;
+    text-align: center;
+  }
+  .cat-speech::before {
+    content: '▲';
+    position: absolute;
+    top: -16px; left: 50%; transform: translateX(-50%);
+    color: var(--purple); font-size: 0.8rem;
+  }
+  @keyframes catBounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25) rotate(-8deg)} }
+
+  /* SCORE BAR */
+  .score-bar {
+    display: flex; justify-content: center; gap: 20px;
+    padding: 8px 16px; position: relative; z-index: 1;
+  }
+  .score-pill {
+    background: white; border-radius: 50px;
+    padding: 6px 18px; font-weight: 800; font-size: 0.95rem;
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 6px;
+  }
+
+  /* NAV TABS */
+  .nav {
+    display: flex; justify-content: center; gap: 8px;
+    flex-wrap: wrap; padding: 10px 12px;
+    position: relative; z-index: 1;
+  }
+  .nav-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.95rem;
+    padding: 9px 18px;
+    border: none; border-radius: 50px; cursor: pointer;
+    transition: all 0.2s; font-weight: 600;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  }
+  .nav-btn.active { transform: scale(1.08); box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  .nav-btn:nth-child(1) { background: var(--pink); color: white; }
+  .nav-btn:nth-child(2) { background: var(--purple); color: white; }
+  .nav-btn:nth-child(3) { background: var(--mint); color: var(--text); }
+  .nav-btn:nth-child(4) { background: var(--yellow); color: var(--text); }
+
+  /* MAIN CONTENT */
+  main { max-width: 700px; margin: 0 auto; padding: 10px 14px 40px; position: relative; z-index: 1; }
+
+  /* SCREEN */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===================== GAME 1: HEAR & CHOOSE ===================== */
+  .listen-card {
+    background: white; border-radius: 28px;
+    padding: 28px 20px; text-align: center;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .listen-instruction { font-size: 1rem; font-weight: 700; color: var(--purple); margin-bottom: 14px; }
+  .listen-btn {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white; border: none; border-radius: 50px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem; padding: 14px 36px;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(255,107,157,0.4);
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 10px;
+  }
+  .listen-btn:hover { transform: scale(1.05); }
+  .listen-btn:active { transform: scale(0.97); }
+  .choices-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+    margin-top: 20px;
+  }
+  .choice-btn {
+    background: white; border: 4px solid #E9D5FF;
+    border-radius: 20px; font-size: 3rem;
+    padding: 18px 10px 10px;
+    cursor: pointer; transition: all 0.18s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-family: 'Segoe UI', 'Arial Hebrew', serif;
+    direction: rtl;
+  }
+  .choice-btn .choice-label { font-size: 0.75rem; font-family: 'Nunito',sans-serif; direction: ltr; font-weight: 700; color: #888; }
+  .choice-btn:hover { border-color: var(--purple); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(192,132,252,0.25); }
+  .choice-btn.correct { border-color: var(--mint); background: #F0FFF8; animation: popIn 0.4s ease; }
+  .choice-btn.wrong { border-color: var(--pink); background: #FFF0F4; animation: shake 0.4s ease; }
+  @keyframes popIn { 0%{transform:scale(0.9)} 60%{transform:scale(1.12)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+  /* ===================== GAME 2: SEE & CHOOSE ===================== */
+  .see-card {
+    background: white; border-radius: 28px;
+    padding: 28px 20px; text-align: center;
+    box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .big-letter {
+    font-size: 6rem; line-height: 1.1;
+    font-family: 'Segoe UI', 'Arial Hebrew', serif;
+    direction: rtl;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 8px rgba(192,132,252,0.3));
+    display: block; margin: 0 auto;
+  }
+  .name-choices {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    margin-top: 20px;
+  }
+  .name-btn {
+    background: white; border: 3px solid #E9D5FF;
+    border-radius: 16px; font-family: 'Fredoka One', cursive;
+    font-size: 1.25rem; padding: 14px 10px;
+    cursor: pointer; transition: all 0.18s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    color: var(--text);
+  }
+  .name-btn:hover { border-color: var(--purple); background: #F5F3FF; transform: translateY(-2px); }
+  .name-btn.correct { border-color: var(--mint); background: #F0FFF8; animation: popIn 0.4s; }
+  .name-btn.wrong { border-color: var(--pink); background: #FFF0F4; animation: shake 0.4s; }
+
+  /* ===================== GAME 3: MEMORY ===================== */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .mem-card {
+    aspect-ratio: 1;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    perspective: 600px;
+    position: relative;
+  }
+  .mem-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.4,0,0.2,1);
+    border-radius: 16px;
+  }
+  .mem-card.flipped .mem-inner { transform: rotateY(180deg); }
+  .mem-card.matched .mem-inner { transform: rotateY(180deg); }
+  .mem-card.matched { pointer-events: none; }
+  .mem-front, .mem-back {
+    position: absolute; inset: 0;
+    border-radius: 14px; backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .mem-front {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white; font-family: 'Fredoka One',cursive; font-size: 1.8rem;
+  }
+  .mem-back {
+    transform: rotateY(180deg);
+    border: 3px solid var(--purple);
+    background: white;
+  }
+  .mem-back.is-letter { font-family: 'Segoe UI','Arial Hebrew',serif; direction:rtl; font-size:2.2rem; color: var(--purple); }
+  .mem-back.is-name { font-family: 'Fredoka One',cursive; font-size:1rem; color: var(--pink); text-align:center; padding:4px; }
+  .mem-card.matched .mem-back { background: #F0FFF8; border-color: var(--mint); }
+  .mem-card.wrong-flash { animation: wrongFlash 0.5s ease; }
+  @keyframes wrongFlash { 0%,100%{} 50%{filter:brightness(0.7) saturate(0)} }
+  .memory-controls { display:flex; justify-content:center; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+  .mem-size-btn {
+    padding:8px 18px; border:3px solid var(--purple); background:white;
+    border-radius:50px; font-family:'Fredoka One',cursive; font-size:0.95rem;
+    cursor:pointer; transition:all 0.2s; color:var(--purple);
+  }
+  .mem-size-btn.active,.mem-size-btn:hover { background:var(--purple); color:white; }
+
+  /* ===================== GAME 4: FEED THE CAT ===================== */
+  .feed-area {
+    background: white; border-radius: 28px;
+    padding: 22px 16px; text-align:center;
+    box-shadow: var(--shadow); margin-bottom:14px;
+  }
+  .feed-letter-display {
+    font-size:1rem; font-weight:700; color:var(--purple); margin-bottom:6px;
+  }
+  .feed-letter-name {
+    font-family:'Fredoka One',cursive; font-size:2.2rem; color:var(--pink);
+    margin-bottom:4px;
+  }
+  .feed-question { font-size:0.9rem; color:#888; font-weight:600; margin-bottom:14px; }
+  .feed-cat-zone {
+    position:relative; display:inline-block;
+    margin: 0 auto 14px;
+  }
+  .feed-cat { font-size:5rem; line-height:1; display:block; transition:transform 0.3s; }
+  .feed-cat.eating { animation:eatAnim 0.6s ease; }
+  @keyframes eatAnim { 0%{transform:scale(1)} 30%{transform:scale(1.3) rotate(-10deg)} 60%{transform:scale(0.95) rotate(5deg)} 100%{transform:scale(1)} }
+  .treat-float {
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    font-size:2rem; pointer-events:none;
+    animation:floatUp 0.8s ease forwards;
+  }
+  @keyframes floatUp { 0%{opacity:1;transform:translateX(-50%) translateY(0)} 100%{opacity:0;transform:translateX(-50%) translateY(-60px)} }
+  .feed-choices {
+    display: grid; grid-template-columns: repeat(2,1fr); gap:12px;
+    margin-top:8px;
+  }
+  .feed-btn {
+    background:white; border:4px solid #FCD34D;
+    border-radius:20px; font-size:2.8rem;
+    padding:16px 8px 8px;
+    cursor:pointer; transition:all 0.18s;
+    box-shadow:0 4px 12px rgba(0,0,0,0.07);
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    font-family:'Segoe UI','Arial Hebrew',serif; direction:rtl;
+  }
+  .feed-btn:hover { border-color:var(--orange); transform:translateY(-3px); }
+  .feed-btn .choice-label { font-size:0.7rem; font-family:'Nunito',sans-serif; direction:ltr; font-weight:700; color:#aaa; }
+  .feed-btn.correct { border-color:var(--mint); background:#F0FFF8; }
+  .feed-btn.wrong { border-color:var(--pink); background:#FFF0F4; animation:shake 0.4s; }
+  .treats-row { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+  .treat-icon { font-size:1.3rem; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { background:#F3E8FF; border-radius:50px; height:12px; margin:14px 0 8px; overflow:hidden; }
+  .progress-bar { height:100%; border-radius:50px; background:linear-gradient(90deg,var(--pink),var(--purple)); transition:width 0.5s ease; }
+
+  /* RESULT BANNER */
+  .result-banner {
+    position:fixed; top:0; left:0; right:0; bottom:0;
+    background:rgba(255,240,248,0.92); z-index:100;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; padding:20px; text-align:center;
+    backdrop-filter:blur(4px);
+  }
+  .result-banner h2 { font-family:'Fredoka One',cursive; font-size:2.4rem; color:var(--pink); }
+  .result-banner p { font-size:1.1rem; font-weight:700; color:var(--purple); }
+  .result-banner button {
+    background:linear-gradient(135deg,var(--pink),var(--purple));
+    color:white; border:none; border-radius:50px;
+    font-family:'Fredoka One',cursive; font-size:1.3rem;
+    padding:14px 36px; cursor:pointer;
+    box-shadow:0 6px 20px rgba(255,107,157,0.4);
+  }
+  .confetti { font-size:2.5rem; animation:spin 2s linear infinite; }
+  @keyframes spin { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+
+  /* FEEDBACK TOAST */
+  .toast {
+    position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+    background:white; border-radius:50px; padding:10px 28px;
+    font-family:'Fredoka One',cursive; font-size:1.1rem;
+    box-shadow:0 8px 24px rgba(0,0,0,0.15); z-index:50;
+    opacity:0; transition:opacity 0.3s; pointer-events:none;
+  }
+  .toast.show { opacity:1; }
+  .toast.good { border:3px solid var(--mint); color:var(--text); }
+  .toast.bad { border:3px solid var(--pink); color:var(--text); }
+
+  @media(max-width:480px) {
+    .title { font-size:1.9rem; }
+    .choices-grid,.name-choices,.feed-choices { grid-template-columns:repeat(2,1fr); gap:10px; }
+    .choice-btn { font-size:2.4rem; padding:14px 6px 8px; }
+    .memory-grid { grid-template-columns:repeat(4,1fr); gap:7px; }
+    .mem-front,.mem-back { font-size:1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Decorations -->
+<div class="deco">🍩</div>
+<div class="deco">🐱</div>
+<div class="deco">🍬</div>
+<div class="deco">⭐</div>
+<div class="deco">🍭</div>
+
+<header>
+  <div class="title">🐱 Aleph-Bet Adventure!</div>
+  <div class="subtitle">Learn the Hebrew alphabet with treats! 🍩🍬</div>
+  <div class="cat-wrap">
+    <div class="cat-face" id="catFace">😸</div>
+    <div class="cat-speech" id="catSpeech">Pick a game to start!</div>
+  </div>
+</header>
+
+<div class="score-bar">
+  <div class="score-pill">⭐ <span id="totalScore">0</span> stars</div>
+  <div class="score-pill">🍩 <span id="donutCount">0</span> donuts</div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showGame('hear')">🔊 Hear It!</button>
+  <button class="nav-btn" onclick="showGame('see')">👀 See It!</button>
+  <button class="nav-btn" onclick="showGame('memory')">🃏 Memory!</button>
+  <button class="nav-btn" onclick="showGame('feed')">😺 Feed Mochi!</button>
+</nav>
+
+<main>
+
+  <!-- GAME 1: HEAR & CHOOSE -->
+  <div id="screen-hear" class="screen active">
+    <div class="listen-card">
+      <div class="listen-instruction">🔊 Listen to the letter name, then tap the right Hebrew letter!</div>
+      <button class="listen-btn" id="listenBtn" onclick="playCurrentLetter()">
+        🔊 Play Sound
+      </button>
+      <div class="progress-wrap"><div class="progress-bar" id="hearProgress" style="width:0%"></div></div>
+      <div id="hearQuestion" style="font-size:0.85rem;color:#aaa;font-weight:600;margin-bottom:4px;"></div>
+      <div class="choices-grid" id="hearChoices"></div>
+    </div>
+  </div>
+
+  <!-- GAME 2: SEE & CHOOSE -->
+  <div id="screen-see" class="screen">
+    <div class="see-card">
+      <div class="listen-instruction">👀 Look at the Hebrew letter — what is its name?</div>
+      <span class="big-letter" id="seeLetter">א</span>
+      <div class="progress-wrap"><div class="progress-bar" id="seeProgress" style="width:0%"></div></div>
+      <div id="seeQuestion" style="font-size:0.85rem;color:#aaa;font-weight:600;margin:4px 0;"></div>
+      <div class="name-choices" id="seeChoices"></div>
+    </div>
+  </div>
+
+  <!-- GAME 3: MEMORY -->
+  <div id="screen-memory" class="screen">
+    <div style="background:white;border-radius:28px;padding:18px 14px;box-shadow:var(--shadow);">
+      <div style="text-align:center;font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--purple);margin-bottom:10px;">
+        🃏 Match the Hebrew letter to its name!
+      </div>
+      <div class="memory-controls">
+        <button class="mem-size-btn active" onclick="startMemory(6)">Easy (6 pairs)</button>
+        <button class="mem-size-btn" onclick="startMemory(10)">Medium (10)</button>
+        <button class="mem-size-btn" onclick="startMemory(15)">Hard (15)</button>
+      </div>
+      <div id="memoryStats" style="text-align:center;font-size:0.85rem;font-weight:700;color:#aaa;margin-bottom:8px;"></div>
+      <div class="memory-grid" id="memoryGrid"></div>
+    </div>
+  </div>
+
+  <!-- GAME 4: FEED THE CAT -->
+  <div id="screen-feed" class="screen">
+    <div class="feed-area">
+      <div class="feed-letter-display">Help Mochi eat the right treat! 🍩</div>
+      <div class="feed-cat-zone">
+        <span class="feed-cat" id="feedCat">😺</span>
+      </div>
+      <div class="feed-letter-name" id="feedLetterName">Aleph</div>
+      <div class="feed-question">Tap the treat with this letter to feed Mochi!</div>
+      <div class="progress-wrap"><div class="progress-bar" id="feedProgress" style="width:0%"></div></div>
+      <div class="treats-row" id="treatsRow"></div>
+      <div class="feed-choices" id="feedChoices"></div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const LETTERS = [
+  {letter:'א', name:'Aleph',  hebrewName:'אָלֶף'},
+  {letter:'בּ', name:'Bet',    hebrewName:'בֵּית'},
+  {letter:'גּ', name:'Gimel',  hebrewName:'גִּימֶל'},
+  {letter:'ד', name:'Dalet',  hebrewName:'דָּלֶת'},
+  {letter:'ה', name:'Hey',    hebrewName:'הֵא'},
+  {letter:'ו', name:'Vav',    hebrewName:'וָו'},
+  {letter:'ז', name:'Zayin',  hebrewName:'זַיִן'},
+  {letter:'ח', name:'Chet',   hebrewName:'חֵית'},
+  {letter:'ט', name:'Tet',    hebrewName:'טֵית'},
+  {letter:'י', name:'Yod',    hebrewName:'יוֹד'},
+  {letter:'כּ', name:'Kaf',    hebrewName:'כַּף'},
+  {letter:'ל', name:'Lamed',  hebrewName:'לָמֶד'},
+  {letter:'מ', name:'Mem',    hebrewName:'מֵם'},
+  {letter:'נ', name:'Nun',    hebrewName:'נוּן'},
+  {letter:'ס', name:'Samech', hebrewName:'סָמֶך'},
+  {letter:'ע', name:'Ayin',   hebrewName:'עַיִן'},
+  {letter:'פּ', name:'Pey',    hebrewName:'פֵּא'},
+  {letter:'צ', name:'Tsadi',  hebrewName:'צַדִּי'},
+  {letter:'ק', name:'Kof',    hebrewName:'קוֹף'},
+  {letter:'ר', name:'Resh',   hebrewName:'רֵישׁ'},
+  {letter:'שׁ', name:'Shin',   hebrewName:'שִׁין'},
+  {letter:'ת', name:'Tav',    hebrewName:'תָּו'},
+];
+
+const TREATS = ['🍩','🍬','🍭','🧁','🍪','🍫','🎂','🍰'];
+const CAT_HAPPY = ['😸','😻','🙀','😺'];
+const CAT_SAD = ['😿','🙈'];
+const CAT_SPEAK = [
+  'Great job! ⭐','You got it! 🎉','Amazing! 🌟','Purr-fect! 😻',
+  'So smart! 🍩','Meow-velous! 🐱','Keep going! ✨','Yay! 🍬'
+];
+const CAT_SAD_SPEAK = ['Try again! 💪','Almost! 🐱','You can do it! 🍩','Don\'t give up! ⭐'];
+
+let totalScore = 0;
+let donutCount = 0;
+
+// ============================================================
+//  UTIL
+// ============================================================
+function shuffle(arr) { return [...arr].sort(() => Math.random()-0.5); }
+function rand(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+// Find best Hebrew voice, cache result
+let _hebrewVoice = null;
+let _voicesLoaded = false;
+
+function loadVoices() {
+  const voices = speechSynthesis.getVoices();
+  _hebrewVoice = voices.find(v => v.lang === 'he-IL') ||
+                 voices.find(v => v.lang.startsWith('he')) ||
+                 voices.find(v => v.name.toLowerCase().includes('hebrew')) ||
+                 null;
+  _voicesLoaded = true;
+}
+
+if (window.speechSynthesis) {
+  speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+}
+
+function speak(letter) {
+  if (!window.speechSynthesis) return;
+  if (!_voicesLoaded) loadVoices();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(letter.hebrewName);
+  u.lang = 'he-IL';
+  u.rate = 0.78;
+  u.pitch = 1.05;
+  if (_hebrewVoice) u.voice = _hebrewVoice;
+  speechSynthesis.speak(u);
+}
+
+function showToast(msg, type='good') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast show ${type}`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function setCatMood(happy, msg) {
+  const face = document.getElementById('catFace');
+  const speech = document.getElementById('catSpeech');
+  face.textContent = rand(happy ? CAT_HAPPY : CAT_SAD);
+  speech.textContent = msg || (happy ? rand(CAT_SPEAK) : rand(CAT_SAD_SPEAK));
+  if (happy) { face.classList.add('happy'); setTimeout(()=>face.classList.remove('happy'),600); }
+}
+
+function addScore(pts) {
+  totalScore += pts;
+  document.getElementById('totalScore').textContent = totalScore;
+  if (pts > 0) {
+    donutCount++;
+    document.getElementById('donutCount').textContent = donutCount;
+  }
+}
+
+function showGame(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    b.classList.toggle('active', ['hear','see','memory','feed'][i]===id);
+  });
+  if (id==='hear') initHear();
+  if (id==='see') initSee();
+  if (id==='memory') { if(!memInitialized) startMemory(6); }
+  if (id==='feed') initFeed();
+  setCatMood(true, {hear:'Listen and find the letter! 🔊',see:'What\'s the letter\'s name? 👀',memory:'Find the matching pairs! 🃏',feed:'Feed me the right treat! 😺'}[id]);
+}
+
+// ============================================================
+//  GAME 1 – HEAR & CHOOSE
+// ============================================================
+let hearQueue = []; let hearIdx = 0; let hearLocked = false;
+
+function initHear() {
+  hearQueue = shuffle(LETTERS);
+  hearIdx = 0; hearLocked = false;
+  renderHearQ();
+}
+
+function renderHearQ() {
+  if (hearIdx >= hearQueue.length) { showRoundDone('hear'); return; }
+  const current = hearQueue[hearIdx];
+  const pct = Math.round((hearIdx/hearQueue.length)*100);
+  document.getElementById('hearProgress').style.width = pct+'%';
+  document.getElementById('hearQuestion').textContent = `Letter ${hearIdx+1} of ${hearQueue.length}`;
+  hearLocked = false;
+
+  // 4 choices incl. correct
+  const pool = shuffle(LETTERS.filter(l=>l.name!==current.name)).slice(0,3);
+  const choices = shuffle([current,...pool]);
+
+  const grid = document.getElementById('hearChoices');
+  grid.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `${c.letter}<span class="choice-label">${c.name}</span>`;
+    btn.onclick = () => checkHear(btn, c.name === current.name, current);
+    grid.appendChild(btn);
+  });
+
+  // Auto-speak after short delay
+  setTimeout(() => speak(current), 300);
+}
+
+document.getElementById('listenBtn').onclick = () => {
+  if (hearQueue[hearIdx]) speak(hearQueue[hearIdx]);
+};
+// Fix double-bind
+window.playCurrentLetter = () => {
+  if (hearQueue[hearIdx]) speak(hearQueue[hearIdx]);
+};
+
+function checkHear(btn, correct, current) {
+  if (hearLocked) return;
+  hearLocked = true;
+  if (correct) {
+    btn.classList.add('correct');
+    addScore(1);
+    setCatMood(true);
+    showToast('✅ ' + current.name + ' — ' + current.letter, 'good');
+    setTimeout(() => { hearIdx++; renderHearQ(); }, 1200);
+  } else {
+    btn.classList.add('wrong');
+    setCatMood(false);
+    showToast('Try again! It\'s ' + current.name + ' ' + current.letter, 'bad');
+    setTimeout(() => { btn.classList.remove('wrong'); hearLocked = false; }, 800);
+  }
+}
+
+// ============================================================
+//  GAME 2 – SEE & CHOOSE
+// ============================================================
+let seeQueue = []; let seeIdx = 0; let seeLocked = false;
+
+function initSee() {
+  seeQueue = shuffle(LETTERS);
+  seeIdx = 0; seeLocked = false;
+  renderSeeQ();
+}
+
+function renderSeeQ() {
+  if (seeIdx >= seeQueue.length) { showRoundDone('see'); return; }
+  const current = seeQueue[seeIdx];
+  const pct = Math.round((seeIdx/seeQueue.length)*100);
+  document.getElementById('seeProgress').style.width = pct+'%';
+  document.getElementById('seeQuestion').textContent = `Letter ${seeIdx+1} of ${seeQueue.length}`;
+  document.getElementById('seeLetter').textContent = current.letter;
+  seeLocked = false;
+
+  const pool = shuffle(LETTERS.filter(l=>l.name!==current.name)).slice(0,3);
+  const choices = shuffle([current,...pool]);
+
+  const grid = document.getElementById('seeChoices');
+  grid.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'name-btn';
+    btn.textContent = c.name;
+    btn.onclick = () => checkSee(btn, c.name === current.name, current);
+    grid.appendChild(btn);
+  });
+}
+
+function checkSee(btn, correct, current) {
+  if (seeLocked) return;
+  seeLocked = true;
+  if (correct) {
+    btn.classList.add('correct');
+    addScore(1);
+    setCatMood(true);
+    showToast('✅ Yes! ' + current.letter + ' = ' + current.name, 'good');
+    setTimeout(() => { seeIdx++; renderSeeQ(); }, 1200);
+  } else {
+    btn.classList.add('wrong');
+    setCatMood(false);
+    showToast('It\'s ' + current.name + '! Try again 💪', 'bad');
+    setTimeout(() => { btn.classList.remove('wrong'); seeLocked = false; }, 800);
+  }
+}
+
+// ============================================================
+//  GAME 3 – MEMORY
+// ============================================================
+let memInitialized = false;
+let memFlipped = []; let memMatched = 0; let memMoves = 0; let memLocked = false;
+
+function startMemory(pairCount) {
+  memInitialized = true;
+  document.querySelectorAll('.mem-size-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent.includes(pairCount===6?'Easy':pairCount===10?'Medium':'Hard'));
+  });
+  memFlipped = []; memMatched = 0; memMoves = 0; memLocked = false;
+
+  const selected = shuffle(LETTERS).slice(0, pairCount);
+  // Build pairs: letter card + name card
+  let cards = [];
+  selected.forEach((l,i) => {
+    cards.push({id:i*2,   pairId:i, type:'letter', display:l.letter, label:l.name});
+    cards.push({id:i*2+1, pairId:i, type:'name',   display:l.name,   label:l.letter});
+  });
+  cards = shuffle(cards);
+
+  const cols = pairCount <= 6 ? 4 : pairCount <= 10 ? 5 : 6;
+  const grid = document.getElementById('memoryGrid');
+  grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  grid.innerHTML = '';
+  updateMemStats(pairCount);
+
+  cards.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'mem-card';
+    card.dataset.id = c.id;
+    card.dataset.pairId = c.pairId;
+    card.dataset.type = c.type;
+
+    card.innerHTML = `<div class="mem-inner">
+      <div class="mem-front">🐱</div>
+      <div class="mem-back ${c.type==='letter'?'is-letter':'is-name'}">${c.display}</div>
+    </div>`;
+    card.onclick = () => flipMemCard(card, pairCount);
+    grid.appendChild(card);
+  });
+}
+
+function updateMemStats(total) {
+  document.getElementById('memoryStats').textContent =
+    `Moves: ${memMoves} | Matched: ${memMatched} of ${total || document.querySelectorAll('.mem-card').length/2}`;
+}
+
+function flipMemCard(card, total) {
+  if (memLocked) return;
+  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  memFlipped.push(card);
+
+  if (memFlipped.length === 2) {
+    memMoves++;
+    memLocked = true;
+    const [a, b] = memFlipped;
+    if (a.dataset.pairId === b.dataset.pairId && a.dataset.type !== b.dataset.type) {
+      // Match!
+      setTimeout(() => {
+        a.classList.add('matched'); b.classList.add('matched');
+        memFlipped = []; memMatched++; memLocked = false;
+        addScore(2);
+        setCatMood(true);
+        updateMemStats(total);
+        if (memMatched === document.querySelectorAll('.mem-card.matched').length/2) {
+          setTimeout(() => showRoundDone('memory'), 500);
+        }
+      }, 600);
+    } else {
+      // No match
+      setTimeout(() => {
+        a.classList.remove('flipped'); b.classList.remove('flipped');
+        a.classList.add('wrong-flash'); b.classList.add('wrong-flash');
+        setTimeout(() => { a.classList.remove('wrong-flash'); b.classList.remove('wrong-flash'); },400);
+        memFlipped = []; memLocked = false;
+        setCatMood(false);
+        updateMemStats(total);
+      }, 900);
+    }
+  }
+}
+
+// ============================================================
+//  GAME 4 – FEED THE CAT
+// ============================================================
+let feedQueue = []; let feedIdx = 0; let feedLocked = false;
+let feedTreats = [];
+
+function initFeed() {
+  feedQueue = shuffle(LETTERS);
+  feedIdx = 0; feedLocked = false; feedTreats = [];
+  renderFeedQ();
+}
+
+function renderFeedQ() {
+  if (feedIdx >= feedQueue.length) { showRoundDone('feed'); return; }
+  const current = feedQueue[feedIdx];
+  const pct = Math.round((feedIdx/feedQueue.length)*100);
+  document.getElementById('feedProgress').style.width = pct+'%';
+  document.getElementById('feedLetterName').textContent = current.name;
+  document.getElementById('feedCat').textContent = '😺';
+  feedLocked = false;
+
+  // Auto-speak
+  setTimeout(() => speak(current), 300);
+
+  const pool = shuffle(LETTERS.filter(l=>l.name!==current.name)).slice(0,3);
+  const choices = shuffle([current,...pool]);
+  const treatSet = shuffle(TREATS);
+
+  const grid = document.getElementById('feedChoices');
+  grid.innerHTML = '';
+  choices.forEach((c,i) => {
+    const treat = treatSet[i % treatSet.length];
+    const btn = document.createElement('button');
+    btn.className = 'feed-btn';
+    btn.innerHTML = `${c.letter}<span class="choice-label">${treat} ${c.name}</span>`;
+    btn.onclick = () => checkFeed(btn, c.name === current.name, current, treat);
+    grid.appendChild(btn);
+  });
+
+  // Show collected treats
+  const row = document.getElementById('treatsRow');
+  row.innerHTML = feedTreats.slice(-10).map(t=>`<span class="treat-icon">${t}</span>`).join('');
+}
+
+function checkFeed(btn, correct, current, treat) {
+  if (feedLocked) return;
+  feedLocked = true;
+  const cat = document.getElementById('feedCat');
+  if (correct) {
+    btn.classList.add('correct');
+    cat.textContent = '😻';
+    cat.classList.add('eating');
+    setTimeout(()=>cat.classList.remove('eating'),700);
+
+    // Float treat to cat
+    const zone = document.querySelector('.feed-cat-zone');
+    const ft = document.createElement('div');
+    ft.className = 'treat-float';
+    ft.textContent = treat;
+    zone.appendChild(ft);
+    setTimeout(()=>ft.remove(), 900);
+
+    feedTreats.push(treat);
+    addScore(1);
+    setCatMood(true, 'Yum! I love ' + current.name + '! 😻');
+    showToast(treat + ' ' + current.name + ' = ' + current.letter, 'good');
+    setTimeout(() => { feedIdx++; renderFeedQ(); }, 1400);
+  } else {
+    btn.classList.add('wrong');
+    cat.textContent = '😿';
+    setCatMood(false, 'Oops! That\'s not ' + current.name + '!');
+    showToast('Try again! Find ' + current.name + ' ' + current.letter, 'bad');
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      cat.textContent = '😺';
+      feedLocked = false;
+    }, 900);
+  }
+}
+
+// ============================================================
+//  ROUND DONE
+// ============================================================
+function showRoundDone(game) {
+  const msgs = {
+    hear: ['You listened so well! 🔊','Every letter heard! ⭐'],
+    see:  ['You know all the letters! 👀','Amazing eyes! 🌟'],
+    memory:['Great memory! 🃏','You matched them all! 🎉'],
+    feed: ['Mochi is full and happy! 😻','All treats delivered! 🍩'],
+  };
+  const banner = document.createElement('div');
+  banner.className = 'result-banner';
+  banner.innerHTML = `
+    <div class="confetti">🎉</div>
+    <h2>${msgs[game][0]}</h2>
+    <p>${msgs[game][1]}<br>Stars earned: ⭐ ${totalScore}</p>
+    <button onclick="this.parentElement.remove(); showGame('${game}')">
+      Play Again! 🐱
+    </button>
+  `;
+  document.body.appendChild(banner);
+  setCatMood(true, 'Amazing work! 🌟');
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+initHear();
+</script>
+</body>
+</html>
